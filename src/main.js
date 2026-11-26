@@ -6,6 +6,6 @@ import './assets/scss/app.scss'
 import 'bootstrap-icons/font/bootstrap-icons.css'
 
 createApp(App)
-    .use(createPinia)
+    .use(createPinia())
     .use(router)
     .mount('#app')

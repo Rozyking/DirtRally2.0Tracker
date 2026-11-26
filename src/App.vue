@@ -1,9 +1,13 @@
 <script>
 import AppHero from '@/components/AppHero.vue'
 import AppFooter from '@/components/AppFooter.vue'
+import { useEventsStore } from '@/stores/eventsStore';
 
 export default {
-  components: { AppHero, AppFooter }
+  components: { AppHero, AppFooter },
+  created() {
+    useEventsStore().load();
+  }
 }
 </script>
 
