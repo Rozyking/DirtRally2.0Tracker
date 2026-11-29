@@ -7,7 +7,9 @@ import { useEventsStore } from '@/stores/eventsStore';
 export const useResultsStore = defineStore('results', {
     state: () => ({
         results: new ResultCollection(),
-        loading: false
+        loading: false,
+        selectedCountry: null,
+        selectedStage: null
     }),
 
     getters: {
@@ -45,6 +47,15 @@ export const useResultsStore = defineStore('results', {
         deleteResult(result) {
             this.results.remove(result);
             useEventsStore().events.removeResult(result);
+        },
+
+        /**
+         * Point the Stage Times tab at a result's country and stage
+         * @param {Result} result
+         */
+        selectResult(result) {
+            this.selectedCountry = result.country;
+            this.selectedStage = result.stage;
         }
     }
 })
