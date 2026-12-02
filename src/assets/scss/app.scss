@@ -32,6 +32,9 @@ $progress-bar-bg: $brand-primary-dark;
   --brand-dark-rgb: #{to-rgb($brand-dark)};
 }
 
+.nav-link {
+  color: $brand-primary-dark
+}
 
 .btn-custom {
   @include button-variant(
