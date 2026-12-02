@@ -75,7 +75,7 @@ export default {
 </script>
 
 <template>
-  <div class="container pb-5">
+  <div class="container pt-3 pb-5">
     <result-form-modal :show="showResultModal" :initial-values="resultDefaults" lock-context @save="addResult"
       @close="closeResultModal">
     </result-form-modal>
@@ -84,18 +84,14 @@ export default {
       :car-groups="carGroups" @save="saveEvent" @close="showEventModal = false">
     </event-form-modal>
 
-    <div class="text-center pt-3 mb-3">
-      <h2>Events</h2>
-    </div>
-    <div class="row align-items-center my-3">
-      <event-list class="col-lg-8 mb-3" :events="events" @edit="editEvent" @delete="deleteEvent"
-        @add-result="prefillResultForEvent">
-      </event-list>
-      <div class="col-lg-4 align-self-start">
-        <button type="button" class="btn btn-custom w-100 py-5 fs-4" @click="startAddEvent">
-          Add Event
-        </button>
-      </div>
-    </div>
+
+    <event-list class="mb-3" :events="events" @edit="editEvent" @delete="deleteEvent"
+      @add-result="prefillResultForEvent">
+    </event-list>
+    <button type="button" class="btn btn-custom w-100 py-4 fs-4" @click="startAddEvent">
+      Add Event
+    </button>
+
+
   </div>
 </template>

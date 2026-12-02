@@ -63,7 +63,6 @@ export default {
 
         <div class="row pb-4">
             <div class="col-lg-6 mt-4">
-                <h2 class="text-center mt-3 mb-2">Stage Times</h2>
                 <country-select id="countrySelect" v-model="selectedCountry" :countries="countries" label="Country"
                     placeholder="Choose a country to view times" allow-clear class="mb-3">
                 </country-select>
@@ -78,7 +77,6 @@ export default {
                 </button>
             </div>
             <div class="col-lg-6 mt-4">
-                <h2 class="text-center mt-3 mb-2">Stage Chart</h2>
                 <stage-chart :results="stageResults" :selected-stage="selectedStage"></stage-chart>
             </div>
         </div>

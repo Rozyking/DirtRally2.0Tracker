@@ -13,7 +13,7 @@ export default {
 </script>
 
 <template>
-  <nav class="container pt-3" aria-label="Main">
+  <nav class="container pt-3 d-flex justify-content-evenly" aria-label="Main">
     <ul class="nav nav-tabs">
       <li v-for="tab in tabs" :key="tab.to" class="nav-item">
         <router-link :to="tab.to" class="nav-link" active-class="active">
