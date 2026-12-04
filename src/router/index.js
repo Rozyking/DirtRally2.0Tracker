@@ -1,23 +1,23 @@
-import { createRouter, createWebHistory } from 'vue-router';
-
-const routes = [
-    { path: '/', redirect: '/events' },
-    {
-        path: '/events',
-        name: 'events',
-        component: () => import('@/views/EventsView.vue')
-    },
-    {
-        path: '/times',
-        name: 'times',
-        component: () => import('@/views/TimesView.vue')
-    }
-    // Add /login and /profile later with auth guard
-];
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/authStore'
 
 const router = createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL),
-    routes
-});
+  history: createWebHistory(),
+  routes: [
+    { path: '/', redirect: '/events' },
+    { path: '/login', name: 'login', component: () => import('@/views/LoginView.vue') },
+    { path: '/events', name: 'events', component: () => import('@/views/EventsView.vue'), meta: { requiresAuth: true } },
+    { path: '/times', name: 'times', component: () => import('@/views/TimesView.vue'), meta: { requiresAuth: true } },
+    //{ path: '/profile', name: 'profile', component: () => import('@/views/ProfileView.vue'), meta: { requiresAuth: true } },
+  ],
+})
 
-export default router;
+/** Signed-out visitors go to /login; signed-in visitors skip /login. */
+router.beforeEach(async to => {
+  const auth = useAuthStore()
+  await auth.init()
+  if (to.meta.requiresAuth && !auth.user) return { name: 'login' }
+  if (to.name === 'login' && auth.user) return { name: 'events' }
+})
+
+export default router
