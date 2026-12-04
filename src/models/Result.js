@@ -21,6 +21,17 @@ export class Result extends Model {
     Object.assign(this, rest);
   }
 
+  /** Factory: Firestore doc -> model. @param {string} id @param {Object} data */
+  static createFromFirestore(id, data) {
+    return new Result({ ...data, id })
+  }
+
+  /** Model -> plain object for Firestore (id lives in the doc path, not the data). */
+  toFirestore() {
+    const { id, ...rest } = this
+    return JSON.parse(JSON.stringify(rest))
+  }
+
   /**
    * @param {string|null} country
    * @returns {boolean} True when this result was set in the given country.
