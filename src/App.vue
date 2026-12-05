@@ -34,10 +34,14 @@ export default {
       <button v-if="auth.user" class="btn btn-sm btn-outline-light position-absolute top-0 end-0 m-2"
         @click="logout">Log out</button>
     </div>
-    <tab-bar v-if="auth.user" :tabs="tabs"></tab-bar>
 
     <main class="bg-light pb-5">
-      <router-view />
+      <tab-bar v-if="auth.user" :tabs="tabs"></tab-bar>
+      <router-view v-slot="{ Component }">
+        <transition name="fade" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
     </main>
 
     <app-footer></app-footer>

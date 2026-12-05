@@ -7,6 +7,9 @@ All notable changes to this project are documented here.
 ### Added
 - Vue Router with `/events` and `/times` views; Pinia `eventsStore` and `resultsStore`.
 - `ResultFormModal.vue` shared by both views.
+- Firebase Authentication (email and Google) with route guard, and per-user Firestore data for events and results
+- Owner-only Firestore security rules with shape checks
+- Skeleton loaders and a fade transition between tabs
 
 ### Changed
 - `App.vue` is now a shell (banner, router view, footer); events and results logic moved into the views and stores.

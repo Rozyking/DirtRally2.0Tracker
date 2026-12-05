@@ -54,28 +54,24 @@ $progress-bar-bg: $brand-primary-dark;
   color: inherit;
 }
 
-// brand tint for the selected stage row
-// .table-active {
-//   --bs-table-active-bg: #{rgba($brand-primary-light, 0.35)};
-//   --bs-table-active-color: #{$brand-dark};
-// }
+// Fade between routed views 
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.2s ease;
+}
 
-// Hero
-// .hero {
-//   background-image: url('../img/banner.jpg');
-//   background-size: cover;
-//   background-position: center;
-//   height: 200px;
-// }
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
 
-// .mask {
-//   background-color: rgba($brand-dark, 0.6); 
-// }
-
-// footer {
-//   background-color: $brand-primary-dark;
-//   color: $white;
-// }
+// Accessibility feature for reducing motion
+@media (prefers-reduced-motion: reduce) {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: none;
+  }
+}
 
 i {
   color: $brand-primary-dark;
