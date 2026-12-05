@@ -43,10 +43,13 @@ export class RallyEvent extends Model {
         return new RallyEvent({ ...data, id })
     }
 
-    /** Model -> plain object for Firestore (id lives in the doc path, not the data). */
+    /**
+     * Model -> plain object for Firestore. The id lives in the doc path, and results
+     * are saved as ids only (the Result docs live in users/{uid}/results).
+     */
     toFirestore() {
-        const { id, ...rest } = this
-        return JSON.parse(JSON.stringify(rest))
+        const { id, results, ...rest } = this
+        return JSON.parse(JSON.stringify({ ...rest, resultIds: results.map(r => r.id).filter(Boolean) }))
     }
 
     /**

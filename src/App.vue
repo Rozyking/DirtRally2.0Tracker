@@ -2,9 +2,9 @@
 import AppHero from '@/components/AppHero.vue'
 import AppFooter from '@/components/AppFooter.vue'
 import TabBar from '@/components/TabBar.vue'
-import { useEventsStore } from '@/stores/eventsStore'
 import { useAuthStore } from '@/stores/authStore'
 
+/** App shell: banner, tabs, routed view, footer. Data loading lives in the views. */
 export default {
   components: { AppHero, AppFooter, TabBar },
   computed: {
@@ -18,9 +18,6 @@ export default {
       ]
     }
   },
-  created() {
-    useEventsStore().load()
-  },
   methods: {
     async logout() {
       await this.auth.signOut()
@@ -32,9 +29,12 @@ export default {
 
 <template>
   <div>
-    <button v-if="auth.user" class="btn btn-sm btn-outline-light" @click="logout">Log out</button>
-    <app-hero title="Dirt Rally 2.0 Tracker"></app-hero>
-    <tab-bar :tabs="tabs"></tab-bar>
+    <div class="position-relative">
+      <app-hero title="Dirt Rally 2.0 Tracker"></app-hero>
+      <button v-if="auth.user" class="btn btn-sm btn-outline-light position-absolute top-0 end-0 m-2"
+        @click="logout">Log out</button>
+    </div>
+    <tab-bar v-if="auth.user" :tabs="tabs"></tab-bar>
 
     <main class="bg-light pb-5">
       <router-view />

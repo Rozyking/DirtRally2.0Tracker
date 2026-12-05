@@ -1,54 +1,48 @@
 import { defineStore } from 'pinia'
+import { EventsApi } from '@/api/EventsApi'
 import { EventCollection } from '@/collections/EventCollection'
-import { RallyEvent } from '@/models/RallyEvent'
-import { getSeedData } from '@/data/seed'
-import { useResultsStore } from '@/stores/resultsStore'
+import { useAuthStore } from './authStore'
 
+/** Events for the signed-in user. */
 export const useEventsStore = defineStore('events', {
-    state: () => ({
-        events: new EventCollection(),
-        loading: false
-    }),
+  state: () => ({ events: new EventCollection(), loading: false, error: '' }),
 
-    actions: {
-        /**
-         * Load results first, then build events that point to the Result objects
-         */
-        async load() {
-            this.loading = true;
-            const resultsStore = useResultsStore();
-            await resultsStore.load();
+  actions: {
+    async load() {
+      const { user } = useAuthStore()
+      this.loading = true
+      this.error = ''
+      try {
+        this.events = new EventCollection(await EventsApi.list(user.id))
+      } catch (e) {
+        this.error = 'Could not load your events.'
+      } finally {
+        this.loading = false
+      }
+    },
 
-            const seed = getSeedData()
-            this.events = new EventCollection(seed.events.map(e => {
-                const linked = (e.results ?? [])
-                    .map(r => resultsStore.results.findById(r.id))
-                    .filter(Boolean)
-                return new RallyEvent({ ...e, results: linked})
-            }))
-            this.loading = false;
-        },
+    /**
+     * Re-attach each event's Result objects (events only store result ids in Firestore).
+     * @param {ResultCollection} results The loaded results collection.
+     */
+    linkResults(results) {
+      this.events.items.forEach(event => {
+        const ids = event.resultIds ?? []
+        event.results = results.items.filter(r => ids.includes(r.id))
+      })
+    },
 
-        /**
-         * Create a new event or update an existing one.
-         * @param {Object} form Data from EventFormModal
-         * @param {RallyEvent|null} [existing] Event being edited
-         * @returns {RallyEvent}
-         */
-        saveEvent(form, existing = null) {
-            if (existing) {
-                existing.applyForm(form)
-                return existing;
-            }
-            return this.events.add(new RallyEvent(RallyEvent.fieldsFromForm(form)));
-        },
+    /** Pass the event OBJECT (not an id or index)  */
+    async saveEvent(event) {
+      const { user } = useAuthStore()
+      const saved = await EventsApi.save(user.id, event)
+      if (!this.events.items.includes(saved)) this.events.add(saved) // matches collection API
+    },
 
-        /**
-         * Delete an event but not its saved results.
-         * @param {RallyEvent} event
-         */
-        deleteEvent(event) {
-            this.events.remove(event);
-        }
-    }
+    async deleteEvent(event) {
+      const { user } = useAuthStore()
+      await EventsApi.remove(user.id, event.id)
+      this.events.remove(event)
+    },
+  },
 })

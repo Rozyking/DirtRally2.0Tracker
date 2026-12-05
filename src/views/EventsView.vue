@@ -1,97 +1,119 @@
 <script>
-import { mapStores } from 'pinia'
 import { useEventsStore } from '@/stores/eventsStore'
 import { useResultsStore } from '@/stores/resultsStore'
 import EventList from '@/components/EventList.vue'
 import EventFormModal from '@/components/EventFormModal.vue'
 import ResultFormModal from '@/components/ResultFormModal.vue'
+import SkeletonRows from '@/components/SkeletonRows.vue'
 import stageData from '@/data/stages.json'
 import cars from '@/data/cars.json'
 import { groupCars } from '@/helpers/groupCars'
+import { RallyEvent } from '@/models/RallyEvent'
+import { Result } from '@/models/Result'
 
+/** Events tab. Owns the modal state; all data goes through the stores. */
 export default {
   name: 'EventsView',
-  components: { EventList, EventFormModal, ResultFormModal },
+  components: { EventList, EventFormModal, ResultFormModal, SkeletonRows },
   data() {
     return {
+      showEventModal: false,
+      eventBeingEdited: null,   // a RallyEvent when editing, null when adding
+      showResultModal: false,
+      resultDefaults: {},       // pre-filled values for the result form
+      resultEvent: null,        // the event a result is being added from (null = none)
+      countries: Object.keys(stageData),
       stageData,
       carGroups: groupCars(cars),
-      showEventModal: false,
-      eventBeingEdited: null,
-      showResultModal: false,
-      resultEvent: null
-    };
-  },
-  computed: {
-    ...mapStores(useEventsStore, useResultsStore),
-    events() {
-      return this.eventsStore.events.items;
-    },
-    countries() {
-      return Object.keys(this.stageData);
-    },
-    resultDefaults() {
-      if (!this.resultEvent) return {}
-      return {
-        country: this.resultEvent.country,
-        stage: this.resultEvent.nextStage,
-        car: this.resultEvent.car
-      };
     }
   },
+  computed: {
+    eventsStore() { return useEventsStore() },
+    resultsStore() { return useResultsStore() },
+  },
+  async mounted() {
+    // Load both, then link each event to its results (events only store result ids).
+    await Promise.all([this.eventsStore.load(), this.resultsStore.load()])
+    this.eventsStore.linkResults(this.resultsStore.results)
+  },
   methods: {
-    startAddEvent() {
-      this.eventBeingEdited = null;
-      this.showEventModal = true;
+    /** Opens the event modal empty. */
+    openAddEvent() { this.eventBeingEdited = null; this.showEventModal = true },
+
+    /** @param {RallyEvent} event The event to edit. */
+    openEditEvent(event) { this.eventBeingEdited = event; this.showEventModal = true },
+
+    /**
+     * The modal emits a plain form object; turn it into a RallyEvent model before saving.
+     * @param {Object} form From EventFormModal's save emit.
+     */
+    async saveEvent(form) {
+      let event = this.eventBeingEdited
+      if (event) {
+        event.applyForm(form)
+        event.recalculateProgress()
+      } else {
+        event = new RallyEvent(RallyEvent.fieldsFromForm(form))
+      }
+      await this.eventsStore.saveEvent(event)
+      this.showEventModal = false
     },
-    editEvent(event) {
-      this.eventBeingEdited = event;
-      this.showEventModal = true;
+
+    /** @param {RallyEvent} event */
+    async onDeleteEvent(event) {
+      if (!confirm(`Delete "${event.name}"?`)) return
+      await this.eventsStore.deleteEvent(event)
     },
-    saveEvent(form) {
-      this.eventsStore.saveEvent(form, this.eventBeingEdited);
-      this.showEventModal = false;
-      this.eventBeingEdited = null;
+
+    /** Opens the result form with the event's details filled in (car locked, stage pre-filled). */
+    openAddResult(event) {
+      this.resultEvent = event
+      this.resultDefaults = { car: event.car, country: event.country, stage: event.nextStage }
+      this.showResultModal = true
     },
-    deleteEvent(event) {
-      if (!confirm('Delete "' + event.name + '"?')) return;
-      this.eventsStore.deleteEvent(event)
+
+    /**
+     * Saves the result, then attaches it to the event it was added from so progress updates.
+     * @param {Object} data Plain form object from ResultForm.
+     */
+    async addResult(data) {
+      const result = new Result(data)
+      await this.resultsStore.addResult(result)
+      if (this.resultEvent) {
+        this.resultEvent.addResult(result)
+        await this.eventsStore.saveEvent(this.resultEvent)
+      }
+      this.closeResultModal()
     },
-    prefillResultForEvent(event) {
-      this.resultEvent = event;
-      this.showResultModal = true;
-    },
+
     closeResultModal() {
-      this.showResultModal = false;
-      this.resultEvent = null;
+      this.showResultModal = false
+      this.resultDefaults = {}
+      this.resultEvent = null
     },
-    addResult(data) {
-      const result = this.resultsStore.addResult(data, this.resultEvent);
-      this.resultsStore.selectResult(result);
-      this.closeResultModal();
-    },
-  }
+  },
 }
 </script>
 
 <template>
-  <div class="container pt-3 pb-5">
+  <div class="container py-3">
+    <h2 class="h4 text-center mb-3">Events</h2>
+
+    <SkeletonRows :loading="eventsStore.loading" :rows="3">
+      <p v-if="eventsStore.error" class="alert alert-danger">{{ eventsStore.error }}</p>
+      <p v-else-if="!eventsStore.events.items.length" class="text-center text-muted">
+        No events yet. Add your first one!
+      </p>
+      <EventList v-else :events="eventsStore.events.items" @edit="openEditEvent" @delete="onDeleteEvent"
+        @add-result="openAddResult" />
+    </SkeletonRows>
+
+    <button class="btn btn-custom w-100 mt-3" @click="openAddEvent">Add Event</button>
+
     <result-form-modal :show="showResultModal" :initial-values="resultDefaults" lock-context @save="addResult"
-      @close="closeResultModal">
-    </result-form-modal>
+      @close="closeResultModal" />
 
     <event-form-modal :show="showEventModal" :event="eventBeingEdited" :countries="countries" :stage-data="stageData"
-      :car-groups="carGroups" @save="saveEvent" @close="showEventModal = false">
-    </event-form-modal>
-
-
-    <event-list class="mb-3" :events="events" @edit="editEvent" @delete="deleteEvent"
-      @add-result="prefillResultForEvent">
-    </event-list>
-    <button type="button" class="btn btn-custom w-100 py-4 fs-4" @click="startAddEvent">
-      Add Event
-    </button>
-
-
+      :car-groups="carGroups" @save="saveEvent" @close="showEventModal = false" />
   </div>
 </template>
