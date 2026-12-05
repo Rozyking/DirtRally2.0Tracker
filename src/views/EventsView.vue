@@ -10,6 +10,7 @@ import cars from '@/data/cars.json'
 import { groupCars } from '@/helpers/groupCars'
 import { RallyEvent } from '@/models/RallyEvent'
 import { Result } from '@/models/Result'
+import { useAuthStore } from '@/stores/authStore'
 
 /** Events tab. Owns the modal state; all data goes through the stores. */
 export default {
@@ -28,6 +29,8 @@ export default {
     }
   },
   computed: {
+    /** Profile defaults used to pre-fill a new event. */
+    profileDefaults() { return useAuthStore().user?.formDefaults ?? {} },
     eventsStore() { return useEventsStore() },
     resultsStore() { return useResultsStore() },
   },
@@ -113,7 +116,7 @@ export default {
     <result-form-modal :show="showResultModal" :initial-values="resultDefaults" lock-context @save="addResult"
       @close="closeResultModal" />
 
-    <event-form-modal :show="showEventModal" :event="eventBeingEdited" :countries="countries" :stage-data="stageData"
+    <event-form-modal :defaults="profileDefaults" :show="showEventModal" :event="eventBeingEdited" :countries="countries" :stage-data="stageData"
       :car-groups="carGroups" @save="saveEvent" @close="showEventModal = false" />
   </div>
 </template>

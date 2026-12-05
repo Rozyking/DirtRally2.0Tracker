@@ -8,6 +8,7 @@ import SkeletonRows from '@/components/SkeletonRows.vue'
 import { useResultsStore } from '@/stores/resultsStore'
 import { Result } from '@/models/Result'
 import stageData from '@/data/stages.json'
+import { useAuthStore } from '@/stores/authStore'
 
 /** Stage Times tab. Selection lives in resultsStore so it survives tab switches. */
 export default {
@@ -20,6 +21,8 @@ export default {
     }
   },
   computed: {
+    /** Profile defaults used to pre-fill a new event. */
+    profileDefaults() { return useAuthStore().user?.formDefaults ?? {} },
     store() { return useResultsStore() },
     /** Stages for the selected country (empty until a country is chosen). */
     stages() { return stageData[this.store.selectedCountry] || [] },
@@ -64,6 +67,6 @@ export default {
 
     <button class="btn btn-custom w-100 mt-3" @click="showResultModal = true">Add Result</button>
 
-    <result-form-modal :show="showResultModal" @save="onSaveResult" @close="showResultModal = false" />
+    <result-form-modal :initial-values="profileDefaults" :show="showResultModal" @save="onSaveResult" @close="showResultModal = false" />
   </div>
 </template>

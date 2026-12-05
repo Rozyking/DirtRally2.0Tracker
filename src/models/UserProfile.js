@@ -1,7 +1,7 @@
 /** Profile data for a signed-in user. Stored at users/{uid}. */
 export class UserProfile {
   constructor({ id = '', email = '', displayName = '', favoriteCar = '', defaultRank = '',
-                defaultCountry = '', theme = 'light', createdAt = new Date().toISOString() } = {}) {
+    defaultCountry = '', theme = 'light', createdAt = new Date().toISOString() } = {}) {
     Object.assign(this, { id, email, displayName, favoriteCar, defaultRank, defaultCountry, theme, createdAt })
   }
 
@@ -17,6 +17,19 @@ export class UserProfile {
   toFirestore() {
     const { id, email, ...rest } = this
     return rest
+  }
+
+  /**
+ * Starting values for the event and result forms. Only fields the person
+ * has actually set are included, so empty defaults never overwrite anything.
+ * @returns {{car?: string, country?: string, rank?: string}}
+ */
+  get formDefaults() {
+    const defaults = {}
+    if (this.favoriteCar) defaults.car = this.favoriteCar
+    if (this.defaultCountry) defaults.country = this.defaultCountry
+    if (this.defaultRank) defaults.rank = this.defaultRank
+    return defaults
   }
 
   get initials() {
