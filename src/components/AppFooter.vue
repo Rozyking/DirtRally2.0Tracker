@@ -11,7 +11,7 @@ export default {
 </script>
 
 <template>
-  <footer class="text-center">
+  <footer class="text-center mt-auto">
     <p class="p-5 m-0">&copy; {{ text }}</p>
   </footer>
 </template>

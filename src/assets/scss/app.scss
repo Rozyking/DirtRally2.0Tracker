@@ -35,6 +35,12 @@ $progress-bar-bg: $brand-primary-dark;
   --brand-dark-rgb: #{to-rgb($brand-dark)};
 }
 
+.main-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
 .nav-link, .nav-link:hover {
   color: $brand-primary-dark
 }

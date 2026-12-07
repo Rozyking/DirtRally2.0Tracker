@@ -30,7 +30,7 @@ export default {
 
 <template>
   <!-- data-bs-theme switches Bootstrap between light and dark for everything inside -->
-  <div class="bg-body text-body" :data-bs-theme="auth.user?.theme || 'light'">
+  <div class="main-app bg-body text-body" :data-bs-theme="auth.user?.theme || 'light'">
     <div class="position-relative">
       <app-hero title="Dirt Rally 2.0 Tracker"></app-hero>
       <user-menu v-if="auth.user" class="position-absolute top-0 end-0 m-2" :user="auth.user"
@@ -38,7 +38,7 @@ export default {
     </div>
     <tab-bar v-if="auth.user" :tabs="tabs"></tab-bar>
 
-    <main class="bg-body-tertiary pb-5">
+    <main class="bg-body-tertiary pb-5 flex-grow-1">
       <router-view v-slot="{ Component }">
         <transition name="fade" mode="out-in">
           <component :is="Component" />
