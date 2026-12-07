@@ -18,6 +18,9 @@ $accordion-icon-active-color: $brand-primary-dark;
 $accordion-button-focus-border-color: $brand-primary;
 $accordion-button-focus-box-shadow: 0 0 0 0.25rem rgba($brand-primary, 0.25);
 
+$nav-pills-link-active-bg: $brand-primary-dark;
+$nav-pills-link-active-color: $white;
+
 $progress-height: 4px;
 $progress-bar-bg: $brand-primary-dark;
 
@@ -68,9 +71,45 @@ $progress-bar-bg: $brand-primary-dark;
 // Accessibility feature for reducing motion
 @media (prefers-reduced-motion: reduce) {
   .fade-enter-active,
-  .fade-leave-active {
+  .fade-leave-active,
+  .list-enter-active,
+  .list-leave-active,
+  .list-move {
     transition: none;
   }
+}
+
+// Event accordion: every event is its own card, with a small gap below its progress bar
+.event-accordion {
+  position: relative;
+
+  .accordion-item {
+    margin-bottom: 0.75rem;
+    border-top: var(--bs-accordion-border-width) solid var(--bs-accordion-border-color);
+    border-radius: var(--bs-accordion-border-radius);
+    overflow: hidden;
+  }
+}
+
+// Events slide in and out of the list when added or removed
+.list-enter-active,
+.list-leave-active {
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+
+.list-leave-active {
+  position: absolute;
+  width: 100%;
+}
+
+.list-move {
+  transition: transform 0.25s ease;
 }
 
 i {

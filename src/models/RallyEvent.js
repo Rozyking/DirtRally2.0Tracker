@@ -38,6 +38,19 @@ export class RallyEvent extends Model {
         Object.assign(this, rest);
     }
 
+    /**
+     * @returns {'career'|'challenge'} Career Rally and Career Rallycross are 'career';
+     * every daily, weekly, monthly and AI challenge is 'challenge'.
+     */
+    get category() {
+        return String(this.name).startsWith('Career') ? 'career' : 'challenge';
+    }
+
+    /** @returns {boolean} True once every stage has a result (the event is history). */
+    get isComplete() {
+        return this.progress >= 100;
+    }
+
     /** Factory: Firestore doc -> model. @param {string} id @param {Object} data */
     static createFromFirestore(id, data) {
         return new RallyEvent({ ...data, id })
