@@ -165,12 +165,13 @@ export default {
       </template>
     </SkeletonRows>
 
-    <button class="btn btn-custom w-100 mt-3" @click="openAddEvent">Add Event</button>
+    <button class="btn btn-custom d-block mx-auto w-75 mt-3 py-3" @click="openAddEvent">Add Event</button>
 
     <result-form-modal :show="showResultModal" :initial-values="resultDefaults" lock-context @save="addResult"
       @close="closeResultModal" />
 
-    <event-form-modal :defaults="profileDefaults" :show="showEventModal" :event="eventBeingEdited" :countries="countries" :stage-data="stageData"
-      :car-groups="carGroups" @save="saveEvent" @close="showEventModal = false" />
+    <event-form-modal :defaults="profileDefaults" :show="showEventModal" :event="eventBeingEdited"
+      :countries="countries" :stage-data="stageData" :car-groups="carGroups" @save="saveEvent"
+      @close="showEventModal = false" />
   </div>
 </template>

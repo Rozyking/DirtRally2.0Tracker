@@ -45,6 +45,7 @@ export const useResultsStore = defineStore('results', {
     /** @param {Result} result A Result object (new or edited). */
     async addResult(result) {
       const { user } = useAuthStore()
+      if (!result.createdAt) result.createdAt = new Date().toISOString()
       const saved = await ResultsApi.save(user.id, result)
       if (!this.results.items.includes(saved)) this.results.add(saved)
     },
