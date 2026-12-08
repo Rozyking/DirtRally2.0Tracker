@@ -1,6 +1,7 @@
 <script>
 /**
  * Tab links for the main views, built on router links.
+ * A full-width strip: the tabs fill its whole height, with thin dividing lines between them.
  */
 export default {
   name: 'TabBar',
@@ -13,8 +14,8 @@ export default {
 </script>
 
 <template>
-  <nav class="container pt-3 d-flex justify-content-evenly" aria-label="Main">
-    <ul class="nav nav-tabs">
+  <nav class="tab-bar" aria-label="Main">
+    <ul class="nav container justify-content-center p-0 mb-0">
       <li v-for="tab in tabs" :key="tab.to" class="nav-item">
         <router-link :to="tab.to" class="nav-link" active-class="active">
           <i :class="'bi bi-' + tab.icon" class="me-1"></i>{{ tab.label }}

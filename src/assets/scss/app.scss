@@ -41,6 +41,39 @@ $progress-bar-bg: $brand-primary-dark;
   min-height: 100vh;
 }
 
+.tab-bar {
+  background-color: var(--bs-tertiary-bg);
+  border-bottom: 1px solid var(--bs-border-color);
+
+  .nav {
+    align-items: stretch; // every tab is as tall as the bar
+  }
+
+  .nav-item {
+    display: flex;
+    border-left: 1px solid var(--bs-border-color);
+
+    &:last-child {
+      border-right: 1px solid var(--bs-border-color);
+    }
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 10rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 3px solid transparent;
+    border-radius: 0;
+
+    &.active {
+      border-bottom-color: $brand-primary-dark;
+      font-weight: 600;
+    }
+  }
+}
+
 .nav-link, .nav-link:hover {
   color: $brand-primary-dark
 }
