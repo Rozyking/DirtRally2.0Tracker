@@ -42,7 +42,6 @@ export default {
 
 <template>
   <div class="container py-3">
-    <h2 class="h4 text-center mb-3">Stage Times</h2>
 
     <SkeletonRows :loading="store.loading" :rows="4">
       <p v-if="store.error" class="alert alert-danger">{{ store.error }}</p>

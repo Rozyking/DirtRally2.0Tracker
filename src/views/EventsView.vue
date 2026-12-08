@@ -142,7 +142,6 @@ export default {
 
 <template>
   <div class="container py-3">
-    <h2 class="h4 text-center mb-3">Events</h2>
 
     <SkeletonRows :loading="eventsStore.loading" :rows="3">
       <p v-if="eventsStore.error" class="alert alert-danger">{{ eventsStore.error }}</p>
@@ -165,7 +164,7 @@ export default {
       </template>
     </SkeletonRows>
 
-    <button class="btn btn-custom d-block mx-auto w-75 mt-3 py-3" @click="openAddEvent">Add Event</button>
+    <button v-if="category !== 'history'" class="btn btn-custom d-block mx-auto w-75 mt-3 py-3" @click="openAddEvent">Add Event</button>
 
     <result-form-modal :show="showResultModal" :initial-values="resultDefaults" lock-context @save="addResult"
       @close="closeResultModal" />

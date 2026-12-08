@@ -23,7 +23,7 @@ export default {
 
 <template>
   <div class="accordion">
-    <event-item v-for="event in events" :key="event.id"
+    <event-item class="mb-2" v-for="event in events" :key="event.id"
       :event="event" :is-open="openEvent === event"
       @toggle="toggle(event)"
       @edit="$emit('edit', event)"
