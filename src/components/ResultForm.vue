@@ -3,6 +3,7 @@ import CountrySelect from './CountrySelect.vue'
 import StageSelect from './StageSelect.vue'
 import CarSelect from './CarSelect.vue'
 import { conditionOptions } from '@/data/options'
+import { todayISO } from '@/helpers/time'
 
 export default {
   components: { CountrySelect, StageSelect, CarSelect },
@@ -25,8 +26,7 @@ export default {
         date: null,
         time: null,
         conditions: null,
-        notes: "",
-        pb: false
+        notes: ""
       },
       errors: {},
       conditionOptions
@@ -38,6 +38,10 @@ export default {
     }
   },
   methods: {
+    /** Latest date the date picker allows. Called from the template so it stays current. */
+    maxDate() {
+      return todayISO();
+    },
     fid(name) {
       return "result-" + name;
     },
@@ -49,6 +53,7 @@ export default {
       if (!this.form.stage) errors.stage = "Choose a stage.";
       if (!this.form.car) errors.car = "Choose a car.";
       if (!this.form.date) errors.date = "Enter the result date.";
+      else if (this.form.date > todayISO()) errors.date = "The result date can't be in the future.";
       if (!this.form.conditions) errors.conditions = "Choose conditions.";
 
       if (!time) {
@@ -102,7 +107,7 @@ export default {
         </div>
         <div class="form-floating col-8">
           <input type="date" class="form-control" :id="fid('date')"
-            :class="{ 'is-invalid': errors.date }" v-model="form.date">
+            :class="{ 'is-invalid': errors.date }" :max="maxDate()" v-model="form.date">
           <label :for="fid('date')" class="ms-2">Result Date</label>
           <div class="invalid-feedback">{{ errors.date }}</div>
         </div>
@@ -132,11 +137,6 @@ export default {
         <textarea class="form-control" placeholder="Race notes" :id="fid('notes')"
           v-model="form.notes"></textarea>
         <label :for="fid('notes')">Notes</label>
-      </div>
-
-      <div class="form-check mb-3">
-        <input class="form-check-input" type="checkbox" :id="fid('pb')" v-model="form.pb">
-        <label class="form-check-label" :for="fid('pb')">Personal best</label>
       </div>
 
       <div class="d-flex justify-content-end gap-2">

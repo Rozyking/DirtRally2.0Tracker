@@ -21,6 +21,10 @@ $accordion-button-focus-box-shadow: 0 0 0 0.25rem rgba($brand-primary, 0.25);
 $nav-pills-link-active-bg: $brand-primary-dark;
 $nav-pills-link-active-color: $white;
 
+
+$form-select-focus-border-color: $brand-primary-light;
+$form-select-focus-box-shadow: 0 0 0 0.25rem rgba($brand-primary-light, 0.35);
+
 $progress-height: 4px;
 $progress-bar-bg: $brand-primary-dark;
 
@@ -161,4 +165,27 @@ body {
 
 h1, h2, h3, h4, h5, h6 {
   font-family: 'Ropa Sans', sans-serif;
+}
+
+// Dark mode: the dark brand red is hard to read on a dark background, so the red
+// wording, icons and links switch to the light brand red (data-bs-theme is set in App.vue)
+[data-bs-theme="dark"] {
+  --bs-link-color-rgb: #{to-rgb($brand-primary-light)};
+  --bs-link-hover-color-rgb: #{to-rgb($brand-primary-light)};
+
+  // .progress sets this variable itself, so it has to be overridden on the element
+  .progress {
+    --bs-progress-bar-bg: #{$brand-primary-light};
+  }
+
+  i,
+  .btn i,
+  .nav-link,
+  .nav-link:hover {
+    color: $brand-primary-light;
+  }
+
+  .tab-bar .nav-link.active {
+    border-bottom-color: $brand-primary-light;
+  }
 }

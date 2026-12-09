@@ -17,15 +17,22 @@ export default {
   data() {
     return {
       showResultModal: false,
-      countries: Object.keys(stageData),
     }
   },
   computed: {
     /** Profile defaults used to pre-fill a new event. */
     profileDefaults() { return useAuthStore().user?.formDefaults ?? {} },
     store() { return useResultsStore() },
+    /** Only countries that have at least one result. */
+    countries() { return this.store.countriesWithResults },
     /** Stages for the selected country (empty until a country is chosen). */
     stages() { return stageData[this.store.selectedCountry] || [] },
+  },
+  watch: {
+    /** If the selected country's last result is deleted, clear the selection. */
+    countries(list) {
+      if (this.store.selectedCountry && !list.includes(this.store.selectedCountry)) this.store.selectCountry('')
+    },
   },
   mounted() {
     this.store.load()
@@ -49,6 +56,7 @@ export default {
       <div class="row g-3 mb-3">
         <div class="col-md-6">
           <CountrySelect id="timesCountry" :countries="countries" :model-value="store.selectedCountry || null"
+            :disabled="!countries.length" :placeholder="countries.length ? 'Choose a country' : 'No results yet'"
             @update:model-value="store.selectCountry" />
         </div>
         <div class="col-md-6">

@@ -25,6 +25,13 @@ export default {
 </template>
 
 <style scoped lang="scss">
+// Bigger title; scales down on narrow screens so it wraps instead of overflowing
+h1 {
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  line-height: 1.1;
+  padding: 0 1rem;
+}
+
 .hero {
   background-image: url('../assets/img/banner.jpg');
   background-size: cover;

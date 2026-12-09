@@ -1,18 +1,19 @@
 <script>
 import BaseModal from './BaseModal.vue'
 import CountrySelect from './CountrySelect.vue'
-import StageSelect from './StageSelect.vue'
 import CarSelect from './CarSelect.vue'
-import { rankOptions, eventTypes } from '@/data/options'
+import { rankOptions, careerEventTypes, challengeEventTypes } from '@/data/options'
+import { todayISO } from '@/helpers/time'
 
 
 export default {
-  components: { BaseModal, CountrySelect, StageSelect, CarSelect },
+  components: { BaseModal, CountrySelect, CarSelect },
   props: {
     show: { type: Boolean, default: false },
     event: { type: Object, default: null },
     countries: { type: Array, required: true },
-    stageData: { type: Object, required: true },
+    /** Which tab the modal was opened from: 'career' or 'challenge'. Decides which event types are offered. */
+    category: { type: String, default: 'career' },
     carGroups: { type: Array, required: true },
     defaults: { type: Object, default: () => ({}) }
   },
@@ -21,16 +22,21 @@ export default {
     return {
       form: this.blankForm(),
       errors: {},
-      rankOptions,
-      eventTypes
+      rankOptions
     };
   },
   computed: {
-    title() {
-      return this.event ? "Edit Event" : "Enter Event";
+    /** Editing keeps the event's own group; adding uses the tab it was opened from. */
+    activeCategory() {
+      return this.event ? this.event.category : this.category;
     },
-    stages() {
-      return this.stageData[this.form.country] || [];
+    title() {
+      const group = this.activeCategory === "challenge" ? "Challenge" : "Career Event";
+      return this.event ? "Edit " + group : "Enter " + group;
+    },
+    /** Only career types on the Career tab, only challenge types on the Challenges tab. */
+    typeOptions() {
+      return this.activeCategory === "challenge" ? challengeEventTypes : careerEventTypes;
     }
   },
   watch: {
@@ -44,7 +50,7 @@ export default {
     blankForm() {
       return {
         date: null, rank: this.defaults.rank ?? null, car: this.defaults.car ?? null,
-        type: null, stageCount: null, country: this.defaults.country ?? null, stage: null
+        type: null, stageCount: null, country: this.defaults.country ?? null
       };
     },
     resetForm() {
@@ -55,8 +61,7 @@ export default {
           car: this.event.car,
           type: this.event.name,
           stageCount: this.event.stageCount ?? null,
-          country: this.event.country,
-          stage: this.event.nextStage
+          country: this.event.country
         };
       } else {
         this.form = this.blankForm();
@@ -66,8 +71,8 @@ export default {
     validate() {
       const errors = {};
       if (!this.form.country) errors.country = "Choose a country.";
-      if (!this.form.stage) errors.stage = "Choose a stage.";
       if (!this.form.date) errors.date = "Enter the start date.";
+      else if (this.form.date > todayISO()) errors.date = "The start date can't be in the future.";
       if (!this.form.rank) errors.rank = "Choose a rank.";
       if (!this.form.car) errors.car = "Choose a car";
       if (!this.form.type) errors.type = "Choose an event type.";
@@ -76,6 +81,10 @@ export default {
       }
       this.errors = errors;
       return Object.keys(errors).length === 0;
+    },
+    /** Latest date the date picker allows. Called from the template so it stays current. */
+    maxDate() {
+      return todayISO();
     },
     save() {
       if (!this.validate()) return;
@@ -88,23 +97,14 @@ export default {
 <template>
   <base-modal :show="show" :title="title" @close="$emit('close')">
     <form @submit.prevent="save" novalidate>
-      <div class="row mb-3">
-        <div class="col-6">
-          <country-select id="eventCountrySelect" v-model="form.country" @update:model-value="form.stage = null"
-            :countries="countries" :error="errors.country" placeholder="Choose a country">
-          </country-select>
-        </div>
-        <div class="col-6">
-          <stage-select id="eventStageSelect" v-model="form.stage" :stages="stages" :disabled="!form.country"
-            :error="errors.stage" label="Next Stage">
-          </stage-select>
-        </div>
-      </div>
+      <country-select id="eventCountrySelect" v-model="form.country" :countries="countries"
+        :error="errors.country" placeholder="Choose a country" class="mb-3">
+      </country-select>
 
       <div class="row mb-3">
         <div class="form-floating col-7">
           <input type="date" class="form-control" id="floatingEventDateInput" :class="{ 'is-invalid': errors.date }"
-            v-model="form.date">
+            :max="maxDate()" v-model="form.date">
           <label for="floatingEventDateInput" class="ms-2">Date started</label>
           <div class="invalid-feedback">{{ errors.date }}</div>
         </div>
@@ -130,7 +130,7 @@ export default {
             <select class="form-select form-select-lg h-100 fs-6" id="eventSelect"
               :class="{ 'is-invalid': errors.type }" v-model="form.type">
               <option :value="null" disabled>Choose event</option>
-              <option v-for="type in eventTypes" :key="type" :value="type">{{ type }}</option>
+              <option v-for="type in typeOptions" :key="type" :value="type">{{ type }}</option>
             </select>
             <label for="eventSelect">Event type</label>
             <div class="invalid-feedback">{{ errors.type }}</div>

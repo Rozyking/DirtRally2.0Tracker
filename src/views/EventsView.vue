@@ -27,7 +27,6 @@ export default {
       resultDefaults: {},       // pre-filled values for the result form
       resultEvent: null,        // the event a result is being added from (null = none)
       countries: Object.keys(stageData),
-      stageData,
       carGroups: groupCars(cars),
     }
   },
@@ -109,10 +108,10 @@ export default {
       await this.eventsStore.deleteEvent(event)
     },
 
-    /** Opens the result form with the event's details filled in (car locked, stage pre-filled). */
+    /** Opens the result form with the event's car and country filled in (car locked). */
     openAddResult(event) {
       this.resultEvent = event
-      this.resultDefaults = { car: event.car, country: event.country, stage: event.nextStage }
+      this.resultDefaults = { car: event.car, country: event.country }
       this.showResultModal = true
     },
 
@@ -170,7 +169,7 @@ export default {
       @close="closeResultModal" />
 
     <event-form-modal :defaults="profileDefaults" :show="showEventModal" :event="eventBeingEdited"
-      :countries="countries" :stage-data="stageData" :car-groups="carGroups" @save="saveEvent"
+      :category="category" :countries="countries" :car-groups="carGroups" @save="saveEvent"
       @close="showEventModal = false" />
   </div>
 </template>

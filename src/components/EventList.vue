@@ -4,7 +4,9 @@ import EventItem from './EventItem.vue'
 export default {
   components: { EventItem },
   props: {
-    events: { type: Array, required: true }
+    events: { type: Array, required: true },
+    /** All of the user's results, passed on to each event for its stage history. */
+    results: { type: Array, default: () => [] }
   },
   emits: ["edit", "delete", "add-result"],
   data() {
@@ -24,7 +26,7 @@ export default {
 <template>
   <div class="accordion">
     <event-item class="mb-2" v-for="event in events" :key="event.id"
-      :event="event" :is-open="openEvent === event"
+      :event="event" :results="results" :is-open="openEvent === event"
       @toggle="toggle(event)"
       @edit="$emit('edit', event)"
       @delete="$emit('delete', event)"

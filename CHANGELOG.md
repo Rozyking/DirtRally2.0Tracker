@@ -2,6 +2,28 @@
 
 All notable changes to this project are documented here.
 
+## [5.1.0] - Final polish
+
+### Added
+- Stage history viewer on each in-progress event: pick any stage in the event's country that has results to see its map and best times.
+- Events show "Last placement" (the position from the most recent result that has one).
+- Personal bests are calculated automatically: the fastest time on a stage gets the star (`ResultCollection.markPersonalBests`).
+
+### Changed
+- The event form only offers career types on the Career tab and challenge types on the Challenges tab.
+- The Stage Times country select only lists countries that have results.
+- Dates in the event and result forms can't be in the future.
+- Bigger hero title; red wording, icons and links use the light brand red in dark mode.
+
+### Removed
+- "Next stage" from events and the event form.
+- The Personal best checkbox on the result form.
+- The edit button on finished (History) events.
+
+### Fixed
+- Signing in with email or Google now lands on the Events page (the redirect ran before the user finished loading).
+- `EventList` now passes results down to each event instead of dropping them.
+
 ## [5.0.0] - Final Project
 
 ### Added

@@ -1,4 +1,5 @@
 import { Model } from './Model';
+import { ordinal } from '@/helpers/ordinal';
 
 /**
  * Rally event made of several stages
@@ -12,16 +13,17 @@ export class RallyEvent extends Model {
    * @param {string|number|null} [data.rank]
    * @param {string|null} [data.car]
    * @param {string|null} [data.country]
-   * @param {string|null} [data.nextStage]
    * @param {string|null} [data.date]
    * @param {number} [data.stageCount]
-   * @param {string} [data.place]
    * @param {number} [data.progress] Percent complete (0-100).
    * @param {Result[]} [data.results] Results that belong to this event.
    */
     constructor({
-        id = null, name = '', rank = null, car = null, country = null, nextStage = null,
-        date = null, stageCount = 0, place = 'No place yet', progress = 0, results = [],
+        id = null, name = '', rank = null, car = null, country = null,
+        date = null, stageCount = 0, progress = 0, results = [],
+        // nextStage and place are no longer used. They are pulled out here so old
+        // Firestore documents don't carry them back in (they drop off on the next save).
+        nextStage, place,
         ...rest
     } = {}) {
         super({ id })
@@ -29,10 +31,8 @@ export class RallyEvent extends Model {
         this.rank = rank;
         this.car = car;
         this.country = country;
-        this.nextStage = nextStage;
         this.date = date;
         this.stageCount = stageCount;
-        this.place = place;
         this.progress = progress;
         this.results = [...results];
         Object.assign(this, rest);
@@ -44,6 +44,20 @@ export class RallyEvent extends Model {
      */
     get category() {
         return String(this.name).startsWith('Career') ? 'career' : 'challenge';
+    }
+
+    /**
+     * @returns {string} Position from the most recent result that has one, like "4th",
+     * or "None yet" when no result has a position.
+     */
+    get lastPlacement() {
+        const last = this.results
+            .filter(result => Number.isInteger(result.position))
+            .sort((a, b) =>
+                (a.date || '').localeCompare(b.date || '') ||
+                (a.createdAt || '').localeCompare(b.createdAt || ''))
+            .at(-1);
+        return last ? ordinal(last.position) : 'None yet';
     }
 
     /** @returns {boolean} True once every stage has a result (the event is history). */
@@ -76,7 +90,6 @@ export class RallyEvent extends Model {
             rank: form.rank,
             car: form.car,
             country: form.country,
-            nextStage: form.stage,
             date: form.date,
             stageCount: form.stageCount
         };

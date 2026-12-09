@@ -26,9 +26,12 @@ export class Result extends Model {
     return new Result({ ...data, id })
   }
 
-  /** Model -> plain object for Firestore (id lives in the doc path, not the data). */
+  /**
+   * Model -> plain object for Firestore (id lives in the doc path, not the data).
+   * pb is left out: ResultCollection.markPersonalBests works it out every time results load or change.
+   */
   toFirestore() {
-    const { id, ...rest } = this
+    const { id, pb, ...rest } = this
     return JSON.parse(JSON.stringify(rest))
   }
 
