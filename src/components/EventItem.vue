@@ -88,7 +88,7 @@ export default {
             </p>
             <template v-else>
               <stage-select :id="'history-stage-' + event.id" v-model="historyStage" :stages="stagesWithResults"
-                placeholder="Choose a stage to see your times" class="mb-3" />
+                placeholder="Choose a stage to see your times" allow-clear class="mb-3" />
               <div v-if="historyStage" class="row g-3">
                 <div class="col-md-5">
                   <stage-map :stage="historyStage" :src="mapSrc" />

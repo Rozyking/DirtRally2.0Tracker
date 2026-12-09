@@ -5,6 +5,8 @@ export default {
     stages: { type: Array, required: true },
     label: { type: String, default: "Stage" },
     placeholder: { type: String, default: "Choose a stage" },
+    /** When true the placeholder option can be picked again to clear the selection. */
+    allowClear: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
     id: { type: String, required: true },
     error: { type: String, default: "" }
@@ -28,7 +30,7 @@ export default {
     <select class="form-select form-select-lg h-100 fs-6"
       :class="{ 'is-invalid': error }"
       :id="id" v-model="value" :disabled="disabled">
-      <option :value="null" disabled>{{ placeholder }}</option>
+      <option :value="null" :disabled="!allowClear">{{ placeholder }}</option>
       <option v-for="stage in stages" :key="stage" :value="stage">{{ stage }}</option>
     </select>
     <label :for="id">{{ label }}</label>
